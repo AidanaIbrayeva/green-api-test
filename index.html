@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>GREEN-API Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            margin-top: 50px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 400px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        input, textarea, button {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        textarea {
+            height: 120px;
+            resize: none;
+        }
+        button {
+            cursor: pointer;
+            background: #00a884;
+            color: white;
+            border: none;
+        }
+        button:hover {
+            background: #008f72;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>GREEN-API</h2>
+    <input type="text" id="idInstance" placeholder="idInstance">
+    <input type="text" id="apiToken" placeholder="ApiTokenInstance">
+    <button onclick="getSettings()">getSettings</button>
+    <button onclick="getStateInstance()">getStateInstance</button>
+    <input type="text" id="phone" placeholder="Номер телефона (например 77001234567)">
+    <input type="text" id="message" placeholder="Текст сообщения">
+    <button onclick="sendMessage()">sendMessage</button>
+    <input type="text" id="fileUrl" placeholder="URL файла">
+    <input type="text" id="filePhone" placeholder="Номер телефона">
+    <button onclick="sendFileByUrl()">sendFileByUrl</button>
+    <textarea id="response" readonly placeholder="Ответ метода..."></textarea>
+</div>
+<script>
+function getBaseUrl() {
+    const idInstance = document.getElementById('idInstance').value;
+    const apiToken = document.getElementById('apiToken').value;
+    return `https://api.green-api.com/waInstance${idInstance}`;
+}
+function getApiToken() {
+    return document.getElementById('apiToken').value;
+}
+async function getSettings() {
+    const url = `${getBaseUrl()}/getSettings/${getApiToken()}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('response').value = JSON.stringify(data, null, 2);
+}
+async function getStateInstance() {
+    const url = `${getBaseUrl()}/getStateInstance/${getApiToken()}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    document.getElementById('response').value = JSON.stringify(data, null, 2);
+}
+async function sendMessage() {
+    const phone = document.getElementById('phone').value;
+    const message = document.getElementById('message').value;
+    const url = `${getBaseUrl()}/sendMessage/${getApiToken()}`;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chatId: `${phone}@c.us`,
+            message: message
+        })
+    });
+    const data = await res.json();
+    document.getElementById('response').value = JSON.stringify(data, null, 2);
+}
+async function sendFileByUrl() {
+    const phone = document.getElementById('filePhone').value;
+    const fileUrl = document.getElementById('fileUrl').value;
+    const url = `${getBaseUrl()}/sendFileByUrl/${getApiToken()}`;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            chatId: `${phone}@c.us`,
+            urlFile: fileUrl,
+            fileName: "file"
+        })
+    });
+    const data = await res.json();
+    document.getElementById('response').value = JSON.stringify(data, null, 2);
+}
+</script>
+</body>
+</html>
